@@ -223,8 +223,8 @@ class QwiicADS1015(object):
         if self._useConversionReady:
             while not self.available():
                 pass
-            else:
-                self.conversion_delay()
+        else:
+            self.conversion_delay()
 
         result_bytes = self._i2c.read_block(self.address, self.kPointerConvert, 2)
         result = (result_bytes[0] << 8) | result_bytes[1]
@@ -242,8 +242,8 @@ class QwiicADS1015(object):
         value = self.get_single_ended(channel)
 
         # Check for sign bit in the 12-bit result and turn into a negative number if needed
-        if result > 0x07FF:
-            result -= 1 << 12
+        if value > 0x07FF:
+            value -= 1 << 12
 
         return value
     
@@ -255,7 +255,7 @@ class QwiicADS1015(object):
 
         @return **float** The millivolt value of the sensor channel
         """
-        return self.get_single_ended(channel) * self.get_multiplier()
+        return self.get_single_ended_signed(channel) * self.get_multiplier()
     
     def get_differential(self, config_mux_diff=kConfigMuxDiffP0N1):
         """!
@@ -573,7 +573,7 @@ class QwiicADS1015(object):
         # Read the conversion results
         # Shift 12-bit results right 4 bits for the ADS1015,
         # making sure we keep the sign bit intact
-        result_bytes = self._i2c.read_block(self.address, self.kPointerConfig, 2)
+        result_bytes = self._i2c.read_block(self.address, self.kPointerConvert, 2)
         result = (result_bytes[0] << 8) | result_bytes[1]
         result = result >> 4
 
